@@ -931,9 +931,7 @@ function fbElement(text, opts) {
   s.lineHeight = '1.1';
   s.letterSpacing = '.02em';
   s.whiteSpace = 'pre';
-  s.webkitTextStroke = '.07em ' + (c.ink ?? DEFAULTS.ink);
-  s.paintOrder = 'stroke fill';
-  if (sh) s.textShadow = `${r1(sh[0] * 1.2)}em ${r1(sh[1] * 1.2)}em 0 ${shadow}`;
+  if (sh) s.textShadow = `${r1(sh[0] * 0.6)}em ${r1(sh[1] * 0.6)}em 0 ${shadow}`;
   if (size) s.fontSize = (size * FB_SCALE) + 'px';
   let fi = 0;
   for (const ch of String(text ?? '')) {
