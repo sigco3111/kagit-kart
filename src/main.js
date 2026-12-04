@@ -39,7 +39,7 @@ const SETTING_CHOICES = {
   reducedMotion: ['auto', 'on', 'off'],
   touchControls: ['auto', 'on', 'off'],
   steerMode: ['touch', 'tilt'],
-  lang: ['auto', 'tr', 'en'],
+  lang: ['auto', 'tr', 'en', 'ko'],
 };
 
 const events = createEvents();

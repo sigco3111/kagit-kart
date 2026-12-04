@@ -20,7 +20,7 @@ export const SETTING_ROWS = [
   { key: 'autoAccelerate', label: t('set.autoAccelerate'), options: ON_OFF },
   { key: 'showFps', label: t('set.showFps'), options: ON_OFF },
   // Changing it reloads the page, so it is offered on the title menus only (never mid-race).
-  { key: 'lang', label: t('set.lang'), menuOnly: true, options: [['auto', t('set.lang.auto')], ['tr', t('set.lang.tr')], ['en', t('set.lang.en')]] },
+  { key: 'lang', label: t('set.lang'), menuOnly: true, options: [['auto', t('set.lang.auto')], ['tr', t('set.lang.tr')], ['en', t('set.lang.en')], ['ko', t('set.lang.ko')]] },
 ];
 
 // pause: the pause menu's copy leaves out rows that need a reload (language).

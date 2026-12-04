@@ -307,7 +307,7 @@ export function createTutorial(ctx, { touch, root }) {
     g.fillRect(360, 12, 132, 72);
     g.strokeRect(360, 12, 132, 72);
     g.fillStyle = '#faf4e4';
-    g.font = '900 44px system-ui, sans-serif';
+    g.font = '900 44px "KKHangul", system-ui, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(label, 426, 49);

@@ -834,6 +834,117 @@ function metrics(L, P, size, ax, ay, k) {
   };
 }
 
+
+// ------------------------------------------------------------------ Hangul fallback (Korean fork)
+// The cut-paper outlines only cover Latin capitals and digits. Text containing Hangul is set in the
+// bundled display font instead, keeping the colours, hard offset shadow and API of the real lettering.
+const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/;
+const hasHangul = (text) => HANGUL.test(String(text ?? ''));
+const FB_SCALE = 0.8;
+const fbFont = (size) => `${size * FB_SCALE}px "KKDisplay", "KKHangul", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+let fbCtx = null;
+
+function fbMeasure(text, size, opts) {
+  if (!fbCtx) fbCtx = makeCanvas(4, 4).getContext('2d');
+  fbCtx.font = fbFont(size);
+  const track = (typeof opts.tracking === 'number' ? opts.tracking : 0.02) * size;
+  const chars = [...String(text ?? '')];
+  const xs = [];
+  let x = 0;
+  for (const ch of chars) {
+    xs.push(x);
+    x += fbCtx.measureText(ch).width + track;
+  }
+  const advance = Math.max(0, x - track);
+  return { chars, xs, advance };
+}
+
+function fbShadow(opts, size) {
+  const so = opts.shadowOffset;
+  if (so === undefined) return [0.045 * size, 0.06 * size];
+  if (!so) return null;
+  return typeof so === 'number' ? [so * 0.75 * size, so * size] : [(so.x ?? 0) * size, (so.y ?? 0) * size];
+}
+
+function fbBox(opts, size, advance, ax, ay) {
+  const sh = fbShadow(opts, size);
+  const dx = sh ? Math.max(0, sh[0]) : 0, dy = sh ? Math.max(0, sh[1]) : 0;
+  const top = ay - ASC * size, bottom = ay + DESC * size;
+  return {
+    width: advance + dx + size * 0.06, height: bottom - top + dy,
+    left: ax - size * 0.03, top, advance, ascent: ASC * size, descent: DESC * size,
+  };
+}
+
+function fbAnchor(opts, advance, size) {
+  const align = opts.align || 'left';
+  const x = (opts.x ?? 0) - (align === 'center' ? advance / 2 : align === 'right' ? advance : 0);
+  const bl = opts.baseline || 'alphabetic';
+  const y = (opts.y ?? 0) + (bl === 'top' ? ASC * size : bl === 'middle' ? CAP / EM / 2 * size : bl === 'bottom' ? -DESC * size : 0);
+  return [x, y];
+}
+
+function fbDraw(ctx, text, opts) {
+  const size = opts.size > 0 ? opts.size : 48;
+  const c = opts.colors || {};
+  const fills = Array.isArray(c.fill) && c.fill.length ? c.fill : [c.fill ?? DEFAULTS.fill];
+  const shadow = c.shadow ?? DEFAULTS.shadow;
+  const { chars, xs, advance } = fbMeasure(text, size, opts);
+  const [ax, ay] = fbAnchor(opts, advance, size);
+  const sh = fbShadow(opts, size);
+  ctx.save();
+  ctx.font = fbFont(size);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = size * 0.07;
+  let fi = 0;
+  const idx = [];
+  chars.forEach((ch, i) => { idx.push(ch === ' ' ? 0 : fi++); });
+  if (sh) {
+    ctx.fillStyle = shadow; ctx.strokeStyle = shadow;
+    chars.forEach((ch, i) => { ctx.strokeText(ch, ax + xs[i] + sh[0], ay + sh[1]); ctx.fillText(ch, ax + xs[i] + sh[0], ay + sh[1]); });
+  }
+  ctx.strokeStyle = c.ink ?? DEFAULTS.ink;
+  chars.forEach((ch, i) => {
+    ctx.fillStyle = fills[idx[i] % fills.length];
+    ctx.strokeText(ch, ax + xs[i], ay);
+    ctx.fillText(ch, ax + xs[i], ay);
+  });
+  ctx.restore();
+  return fbBox(opts, size, advance, ax, ay);
+}
+
+function fbElement(text, opts) {
+  const size = opts.size > 0 ? opts.size : 0;
+  const c = opts.colors || {};
+  const fills = Array.isArray(c.fill) && c.fill.length ? c.fill : [c.fill ?? DEFAULTS.fill];
+  const shadow = c.shadow ?? DEFAULTS.shadow;
+  const sh = fbShadow(opts, 1);
+  const el = document.createElement('span');
+  el.setAttribute('role', 'img');
+  el.setAttribute('aria-label', String(text ?? ''));
+  const s = el.style;
+  s.display = 'inline-block';
+  s.fontFamily = '"KKDisplay", "KKHangul", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  s.fontSize = (FB_SCALE * 100) + '%';
+  s.lineHeight = '1.1';
+  s.letterSpacing = '.02em';
+  s.whiteSpace = 'pre';
+  s.webkitTextStroke = '.07em ' + (c.ink ?? DEFAULTS.ink);
+  s.paintOrder = 'stroke fill';
+  if (sh) s.textShadow = `${r1(sh[0] * 1.2)}em ${r1(sh[1] * 1.2)}em 0 ${shadow}`;
+  if (size) s.fontSize = (size * FB_SCALE) + 'px';
+  let fi = 0;
+  for (const ch of String(text ?? '')) {
+    const sp = document.createElement('span');
+    sp.textContent = ch;
+    sp.style.color = fills[(ch === ' ' ? 0 : fi++) % fills.length];
+    el.appendChild(sp);
+  }
+  return el;
+}
+
 /**
  * Draws cut-paper lettering into a 2D canvas context.
  * opts: { x, y, size (px per em, like font-size), colors: { fill (string or array cycled per
@@ -844,6 +955,7 @@ function metrics(L, P, size, ax, ay, k) {
  * Returns { width, height } of the painted box (ink + shadow) plus { left, top, advance, ascent, descent }.
  */
 export function drawLettering(ctx, text, opts = {}) {
+  if (hasHangul(text)) return fbDraw(ctx, text, opts);
   const st = styleOf(opts);
   const size = opts.size > 0 ? opts.size : 48;
   const L = layoutOf(text, st, opts);
@@ -874,6 +986,12 @@ export function drawLettering(ctx, text, opts = {}) {
 
 /** Same box drawLettering would paint, relative to the anchor x = y = 0 (opts.x / opts.y ignored). */
 export function measureLettering(text, opts = {}) {
+  if (hasHangul(text)) {
+    const size = opts.size > 0 ? opts.size : 48;
+    const { advance } = fbMeasure(text, size, opts);
+    const [ax, ay] = fbAnchor({ ...opts, x: 0, y: 0 }, advance, size);
+    return fbBox(opts, size, advance, ax, ay);
+  }
   const st = styleOf(opts);
   const size = opts.size > 0 ? opts.size : 48;
   const L = layoutOf(text, st, opts);
@@ -902,6 +1020,7 @@ function dOf(inst, ox, oy) {
  * Colours may be any CSS colour, including var(--x) and currentColor.
  */
 export function letteringElement(text, opts = {}) {
+  if (hasHangul(text)) return fbElement(text, opts);
   const st = styleOf(opts);
   const L = layoutOf(text, st, opts);
   const P = paintOf(opts, st);

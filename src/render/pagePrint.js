@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { t, upper } from '../i18n/i18n.js';
 
-const SERIF = 'Georgia, "Times New Roman", "Noto Serif", "DejaVu Serif", serif';
+const SERIF = 'Georgia, "KKHangul", "Times New Roman", "Noto Serif", "DejaVu Serif", serif';
 
 const storyOf = (id) => {
   const k = ['meadow', 'bosphorus', 'glacier', 'desk', 'disco'].includes(id) ? id : 'default';

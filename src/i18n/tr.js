@@ -141,6 +141,7 @@ export default {
   'set.lang.auto': 'Otomatik',
   'set.lang.tr': 'Türkçe',
   'set.lang.en': 'English',
+  'set.lang.ko': '한국어',
   'ctl.steer': 'Direksiyon',
   'ctl.gas': 'Gaz',
   'ctl.brake': 'Fren · geri',

@@ -1,5 +1,7 @@
 // Every tunable lives here. Numbers follow ARCHITECTURE.md §8.1 unless a comment says why they differ.
 
+import { lang } from '../i18n/i18n.js';
+
 export const config = {
   STEP: 1 / 120,
   MAX_FRAME_DT: 0.1,
@@ -7,7 +9,7 @@ export const config = {
 
   // System stack only (§2/§13): nothing is downloaded. Display type is ui/lettering.js.
   fonts: {
-    body: 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+    body: (lang() === 'ko' ? '"KKHangul", ' : '') + 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   },
 
   // yawHigh (steering yaw at top speed, overrides kart.yawHigh): at 200 g 1.0 meant a 30 m radius and

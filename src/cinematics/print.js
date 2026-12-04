@@ -702,7 +702,7 @@ function goldRule(g, cx, y, w) {
 // Gold foil text: the stamped face, a dark edge where the tool pressed into the cloth, a faint catch-light.
 function goldText(g, text, x, y, size, spacing) {
   g.save();
-  g.font = `800 ${size}px system-ui, "Segoe UI", Roboto, Arial, sans-serif`;
+  g.font = `800 ${size}px "KKHangul", system-ui, "Segoe UI", Roboto, Arial, sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
   if ('letterSpacing' in g) g.letterSpacing = `${spacing}px`;
@@ -828,7 +828,7 @@ export function paintCover(aspect, seed = 17) {
   g.restore();
 
   const cx = (fx0 + fx1) / 2;
-  const isEn = lang() === 'en';
+  const isEn = lang() !== 'tr';
   goldText(g, t('cover.tagline'), cx, H * 0.125, isEn ? 35 : 34, isEn ? 8 : 11);
   goldRule(g, cx, H * 0.155, W * 0.44);
 
